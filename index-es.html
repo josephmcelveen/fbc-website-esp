@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Familia Agentes Telefónicos con IA — Recepción y Agendado Automatizado</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Los Agentes Telefónicos con IA de Familia contestan, agendan y dan seguimiento a tus clientes para que dejes de perder dinero por llamadas perdidas." />
+  <style>
+    :root {
+      --bg: #020309;
+      --bg-soft: #050b12;
+      --bg-elevated: #071521;
+      --border-subtle: rgba(94, 124, 158, 0.6);
+      --accent-green: #1f6f5b;
+      --accent-green-soft: #2c8a6f;
+      --accent-blue: #2f5fe0;
+      --accent-blue-soft: #4d7bff;
+      --accent-gold: #f5c063;
+      --accent-red: #ff6b6b;
+      --text-main: #f9fbff;
+      --text-muted: #b4bfd6;
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 30px 80px rgba(0, 0, 0, 0.85);
+    }
+
+    html {
+      font-size: 110%; /* ~10% global bump */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(31, 111, 91, 0.35), transparent 55%),
+        radial-gradient(circle at top right, rgba(47, 95, 224, 0.32), transparent 60%),
+        var(--bg);
+      color: var(--text-main);
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* NAV */
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top left, rgba(31,111,91,0.3), #05090c);
+      border: 1px solid rgba(94,150,140,0.8);
+      box-shadow: var(--shadow-soft);
+      margin-top: 4px;
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 210deg,
+          #2f5fe0 0deg,
+          #1f6f5b 120deg,
+          #f5c063 190deg,
+          #2f5fe0 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #020309;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(3, 8, 12, 0.9);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .logo-text-main {
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .logo-text-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(116, 164, 154, 0.8);
+      color: var(--text-muted);
+      background: rgba(4, 10, 13, 0.9);
+      white-space: nowrap;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(47,95,224,0.9);
+      background: linear-gradient(135deg, #2f5fe0, #1f6f5b);
+      color: #fdfdfd;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.9);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-cta .icon {
+      font-size: 0.95rem;
+    }
+
+    .btn-cta:active {
+      transform: translateY(1px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.85);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(115, 146, 176, 0.8);
+      background: rgba(6, 17, 24, 0.95);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* Language banner */
+
+    .lang-banner {
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    .lang-banner-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* HERO */
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.3fr);
+      gap: 28px;
+      margin-top: 28px;
+      align-items: center;
+    }
+
+    .hero-left {
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 3.6vw, 2.9rem);
+      line-height: 1.14;
+      margin-bottom: 12px;
+    }
+
+    .hero-title span.highlight {
+      color: var(--accent-green-soft);
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 34rem;
+      line-height: 1.6;
+      margin: 0 auto 18px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .hero-footnote {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .hero-right {
+      background:
+        radial-gradient(circle at top left, rgba(245,192,99,0.3), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(47,95,224,0.32), transparent 65%),
+        var(--bg-soft);
+      border-radius: var(--radius-xl);
+      padding: 16px 16px 18px;
+      border: 1px solid rgba(129, 170, 160, 0.9);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-right-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: rgba(245,245,255,0.9);
+      text-align: center;
+    }
+
+    .hero-right-title {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px,1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      padding: 8px 9px;
+      border-radius: 14px;
+      border: 1px solid rgba(151, 187, 178, 0.85);
+      background: rgba(4, 13, 16, 0.92);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .metric .value {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .metric .label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hero-right-list {
+      list-style: none;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      max-width: 22rem;
+      margin: 0 auto;
+    }
+
+    .hero-right-list li {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .hero-right-list .bullet {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      margin-top: 1px;
+    }
+
+    .hero-ribbon {
+      position: absolute;
+      right: -68px;
+      bottom: 18px;
+      width: 210px;
+      transform: rotate(-19deg);
+      border-radius: 999px;
+      background: linear-gradient(125deg, #2f5fe0, #1f6f5b);
+      padding: 6px 18px;
+      text-align: center;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.7);
+    }
+
+    /* GENERIC SECTIONS */
+
+    section {
+      margin-top: 44px;
+      text-align: center;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .section-intro {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 40rem;
+      margin: 0 auto;
+    }
+
+    /* PROBLEM SECTION */
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
+      gap: 20px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .problem-card {
+      padding: 14px 13px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: rgba(5, 12, 19, 0.96);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.9);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .problem-bad {
+      color: var(--accent-red);
+      font-weight: 500;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .problem-list {
+      list-style: none;
+      margin-top: 4px;
+    }
+
+    .problem-list li {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .problem-list .icon {
+      margin-top: 2px;
+      font-size: 0.9rem;
+      color: var(--accent-red);
+    }
+
+    .quote-box {
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1px dashed rgba(158, 126, 90, 0.9);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(9, 10, 14, 0.95);
+    }
+
+    /* FEATURE GRID */
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(120, 154, 187, 0.9);
+      background: rgba(5, 15, 22, 0.95);
+      color: var(--text-main);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+      gap: 16px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .card {
+      border-radius: var(--radius-lg);
+      padding: 14px 13px 15px;
+      background:
+        radial-gradient(circle at top left, rgba(47,95,224,0.22), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(31,111,91,0.22), transparent 55%),
+        var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.9);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-icon {
+      font-size: 1.2rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .card-tag {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(145, 179, 211, 0.85);
+      display: inline-block;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      background: rgba(2, 10, 18, 0.95);
+    }
+
+    .card-body {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .feature-list li {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .feature-list .icon {
+      font-size: 0.8rem;
+      color: var(--accent-green-soft);
+      margin-top: 2px;
+    }
+
+    /* HOW IT WORKS */
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+      gap: 14px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .step {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 12px 13px;
+      background: rgba(7, 16, 24, 0.96);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .step-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-blue-soft);
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    /* FAQ */
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
+      gap: 20px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .faq-list {
+      list-style: none;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .faq-item {
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      padding: 9px 11px;
+      background: rgba(5, 13, 20, 0.96);
+      margin-bottom: 10px;
+    }
+
+    .faq-q {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .faq-a {
+      line-height: 1.6;
+    }
+
+    /* FINAL CTA BAND */
+
+    .band {
+      margin-top: 40px;
+      padding: 18px 14px 20px;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(111, 165, 154, 0.95);
+      background:
+        radial-gradient(circle at top left, rgba(47,95,224,0.32), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(31,111,91,0.38), transparent 55%),
+        rgba(2, 8, 12, 0.98);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.96rem;
+      text-align: left;
+    }
+
+    .band strong {
+      color: var(--accent-gold);
+    }
+
+    .band-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    footer {
+      margin-top: 26px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      opacity: 0.8;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 840px) {
+      .hero {
+        grid-template-columns: minmax(0,1fr);
+      }
+      .hero-right {
+        margin-top: 10px;
+      }
+      .hero-right-list {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav {
+        flex-direction: column;
+        align-items: flex-start;
+        border-radius: 22px;
+      }
+      .nav-right {
+        justify-content: flex-start;
+      }
+      .problem-grid,
+      .faq-grid {
+        grid-template-columns: minmax(0,1fr);
+      }
+      .band {
+        flex-direction: column;
+        text-align: center;
+      }
+      .band-actions {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 16px 12px 36px;
+      }
+      .hero-title {
+        font-size: 2rem;
+      }
+      .problem-grid,
+      .card-grid,
+      .steps,
+      .faq-grid {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- NAV -->
+    <header class="nav">
+      <div class="nav-left">
+        <div class="logo-mark">F</div>
+        <div class="logo-text">
+          <div class="logo-text-main">FAMILIA BUSINESS COACHING</div>
+          <div class="logo-text-sub">Agentes Telefónicos con IA para negocios de servicios</div>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div class="nav-pill">Agentes telefónicos con IA</div>
+        <a href="#contacto" class="btn-cta">
+          <span class="icon">📞</span>
+          <span>Agenda una llamada de 15 minutos</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- English-site button -->
+    <div class="lang-banner">
+      <p class="lang-banner-text">
+        ¿Prefieres ver esto en inglés?
+      </p>
+      <!-- Reemplaza #english-site con la URL real del sitio en inglés -->
+      <a href="#english-site" class="btn-secondary">
+        View English site (pronto)
+      </a>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="eyebrow">Agentes Telefónicos con IA</div>
+        <h1 class="hero-title">
+          Deja de perder dinero por llamadas perdidas.<br />
+          Deja que un <span class="highlight">agente telefónico con IA</span> conteste, agende y dé seguimiento por ti.
+        </h1>
+        <p class="hero-subtitle">
+          Los Agentes Telefónicos con IA de Familia funcionan como una recepcionista y una persona de agenda que nunca duerme.
+          Tus clientes reciben una conversación real, tú recibes trabajos agendados y notas claras, y dejas de estar
+          pegado al teléfono todo el día.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#como-funciona" class="btn-cta">
+            <span class="icon">▶️</span>
+            <span>Ver cómo funciona</span>
+          </a>
+          <a href="#caracteristicas" class="btn-secondary">
+            <span>¿Qué puede hacer exactamente?</span>
+          </a>
+        </div>
+
+        <div class="hero-footnote">
+          Diseñado para dueños-operadores de limpieza, oficios y servicios a hogares/instalaciones
+          que están cansados de ser la única “recepcionista” del negocio.
+        </div>
+      </div>
+
+      <aside class="hero-right">
+        <div class="hero-right-label">DEL CAOS A LA CONSISTENCIA</div>
+        <div class="hero-right-title">Antes vs. Después de un Agente Telefónico con IA</div>
+
+        <div class="metric-row">
+          <div class="metric">
+            <div class="value">24/7</div>
+            <div class="label">Cobertura de recepción y agenda</div>
+          </div>
+          <div class="metric">
+            <div class="value">0</div>
+            <div class="label">Llamadas dependiendo de “si el dueño está libre”</div>
+          </div>
+          <div class="metric">
+            <div class="value">100%</div>
+            <div class="label">Guionado a tu negocio</div>
+          </div>
+        </div>
+
+        <ul class="hero-right-list">
+          <li>
+            <span class="bullet">•</span>
+            <span>Contesta las llamadas, las filtra y actúa según las reglas que tú decides.</span>
+          </li>
+          <li>
+            <span class="bullet">•</span>
+            <span>Agenda citas en tu calendario y envía confirmaciones.</span>
+          </li>
+          <li>
+            <span class="bullet">•</span>
+            <span>Responde “tengo una pregunta rápida” con respuestas claras y aprobadas.</span>
+          </li>
+          <li>
+            <span class="bullet">•</span>
+            <span>Da seguimiento a cotizaciones y clientes antiguos para que el dinero no se pierda en el aire.</span>
+          </li>
+        </ul>
+
+        <div class="hero-ribbon">
+          HECHO PARA DUEÑOS REALES
+        </div>
+      </aside>
+    </section>
+
+    <!-- PROBLEM -->
+    <section id="problema">
+      <div class="section-label">La realidad</div>
+      <h2 class="section-title">Tu situación actual con el teléfono te está costando dinero en silencio.</h2>
+      <p class="section-intro">
+        La mayoría de los dueños de negocios de servicios no tienen una recepcionista de tiempo completo.
+        Eso significa llamadas perdidas, conversaciones a la carrera y una sensación constante de que algo
+        importante se te está escapando.
+      </p>
+
+      <div class="problem-grid">
+        <div class="problem-card">
+          <span class="problem-bad">Sin un Agente Telefónico con IA:</span>
+          <ul class="problem-list">
+            <li>
+              <span class="icon">⚠️</span>
+              <span>Las llamadas entran mientras manejas, estás en un trabajo o con tu familia — y tienes que escoger.</span>
+            </li>
+            <li>
+              <span class="icon">⚠️</span>
+              <span>Los clientes nuevos cuelgan y llaman a la siguiente empresa cuando nadie contesta.</span>
+            </li>
+            <li>
+              <span class="icon">⚠️</span>
+              <span>Los clientes actuales no reciben respuestas rápidas y la confianza empieza a bajar.</span>
+            </li>
+            <li>
+              <span class="icon">⚠️</span>
+              <span>Tu mente siempre está “de guardia”, incluso cuando deberías estar desconectado.</span>
+            </li>
+          </ul>
+          <div class="quote-box">
+            “Si no contesto, puedo perder un trabajo. Si contesto, estoy distraído,
+            con prisa, y mi familia recibe lo que queda de mi energía.”
+          </div>
+        </div>
+
+        <div class="problem-card">
+          <span class="problem-bad">Con un Agente Telefónico con IA de Familia:</span>
+          <ul class="problem-list">
+            <li>
+              <span class="icon" style="color: var(--accent-green-soft);">✅</span>
+              <span>Cada llamada se atiende con un agente calmado y consistente que sigue tu guion, no su estado de ánimo.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--accent-green-soft);">✅</span>
+              <span>Los prospectos se califican, se agendan y quedan documentados mientras tú te enfocas en el trabajo de alto valor.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--accent-green-soft);">✅</span>
+              <span>Ves un registro claro de quién llamó, qué quería y qué se agendó.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--accent-green-soft);">✅</span>
+              <span>Tu teléfono deja de ser el cuello de botella — y tus noches vuelven a sentirse como noches.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="caracteristicas">
+      <div class="section-label">Qué es</div>
+      <h2 class="section-title">Tu recepcionista, agente de agenda y seguimiento — ajustado a tu negocio.</h2>
+      <p class="section-intro">
+        Un Agente Telefónico con IA de Familia es un sistema de llamadas hecho a la medida
+        que contesta el teléfono, sigue reglas claras y se integra con tus herramientas actuales,
+        sin que tengas que contratar un puesto de tiempo completo.
+      </p>
+
+      <div class="pill-row">
+        <span class="pill">Guion hecho a la medida de tu negocio</span>
+        <span class="pill">Tono y respuestas consistentes</span>
+        <span class="pill">Funciona con tu calendario y sistemas</span>
+        <span class="pill">Lo puedes actualizar cuando cambie tu operación</span>
+      </div>
+
+      <div class="card-grid">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">📞</div>
+            <div>
+              <div class="card-title">Recepcionista de entrada</div>
+              <div class="card-tag">Respuesta • Filtro • Ruta</div>
+            </div>
+          </div>
+          <div class="card-body">
+            Cada llamada se saluda de la misma forma: amable, clara y profesional.
+            El agente captura la información correcta, identifica situaciones urgentes
+            y asegura que el cliente sienta que lo están atendiendo.
+          </div>
+          <ul class="feature-list">
+            <li><span class="icon">✚</span><span>Saludo que refleja tu marca y tu personalidad.</span></li>
+            <li><span class="icon">✚</span><span>Respuestas a preguntas comunes (zona de servicio, horarios, rangos de precio).</span></li>
+            <li><span class="icon">✚</span><span>Marca las llamadas importantes para que tú o tu equipo regresen la llamada personalmente.</span></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">📅</div>
+            <div>
+              <div class="card-title">Agente de agenda</div>
+              <div class="card-tag">Citas • Estimados • Recorridos</div>
+            </div>
+          </div>
+          <div class="card-body">
+            En lugar de una lista caótica de “personas a las que tengo que regresar la llamada”,
+            el agente agenda citas reales en tu calendario y deja claro para qué es cada una.
+          </div>
+          <ul class="feature-list">
+            <li><span class="icon">✚</span><span>Se conecta a un calendario o sistema de captura que ya uses.</span></li>
+            <li><span class="icon">✚</span><span>Respeta bloques y márgenes para que no termines sobre-agendado.</span></li>
+            <li><span class="icon">✚</span><span>Envía confirmaciones (por SMS o correo, según tu configuración).</span></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">🔁</div>
+            <div>
+              <div class="card-title">Seguimiento y reactivación</div>
+              <div class="card-tag">Cotizaciones • Recordatorios • Clientes antiguos</div>
+            </div>
+          </div>
+          <div class="card-body">
+            Tu agente puede entrenarse para dar seguimiento a cotizaciones,
+            revisar cómo van los clientes anteriores y recordar citas futuras.
+          </div>
+          <ul class="feature-list">
+            <li><span class="icon">✚</span><span>Llamadas de “solo quería saber qué pensó de la cotización” que nunca tenías tiempo de hacer.</span></li>
+            <li><span class="icon">✚</span><span>Recordatorios de cita que reducen ausencias y cancelaciones de última hora.</span></li>
+            <li><span class="icon">✚</span><span>Llamadas de reactivación a clientes antiguos en el ritmo que tú definas.</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="como-funciona">
+      <div class="section-label">Cómo funciona</div>
+      <h2 class="section-title">Diseñamos tu Agente Telefónico con IA contigo, no por ti.</h2>
+      <p class="section-intro">
+        No es un robot cualquiera lanzado a tu negocio. Es una implementación guiada
+        donde capturamos cómo quieres que se hagan las cosas, y lo convertimos en una
+        experiencia de llamada consistente.
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-label">Paso 1</div>
+          <div class="step-title">Mapeamos tus llamadas y decisiones</div>
+          <p>
+            Revisamos cómo funcionan hoy tus llamadas: prospectos nuevos, clientes actuales,
+            emergencias y “tengo una pregunta rápida”. Definimos juntos qué es una buena llamada
+            para tu negocio, para que el agente sepa qué priorizar.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-label">Paso 2</div>
+          <div class="step-title">Diseñamos el guion y los flujos</div>
+          <p>
+            Construimos flujos de conversación que encajan con tu tono — profesional, amable y directo.
+            Tú ves el guion, lo apruebas y ajustas cualquier detalle que no se sienta como tú.
+            El agente simplemente sigue las reglas que tú marcas.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-label">Paso 3</div>
+          <div class="step-title">Implementamos, probamos y afinamos</div>
+          <p>
+            Lanzamos el agente, monitoreamos llamadas reales y hacemos ajustes.
+            A medida que cambian tus servicios, precios o políticas, actualizamos el agente
+            para que se mantenga alineado — como capacitar a un miembro del equipo que no olvida.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ / OBJECTIONS -->
+    <section id="preguntas">
+      <div class="section-label">Preguntas</div>
+      <h2 class="section-title">“¿De verdad un Agente Telefónico con IA es para nosotros?”</h2>
+      <p class="section-intro">
+        Estas son las preguntas honestas que hacen los dueños antes de decir que sí.
+      </p>
+
+      <div class="faq-grid">
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-q">¿Mis clientes se van a dar cuenta de que es IA?</div>
+            <div class="faq-a">
+              Lo que van a notar es que alguien contesta, tiene paciencia y está enfocado en ayudar.
+              Ajustamos el agente para que suene natural y claro, y lo diseñamos para ser honesto:
+              resolver el problema del cliente de forma rápida y profesional.
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">¿Qué pasa si la llamada es muy complicada?</div>
+            <div class="faq-a">
+              Tu agente conoce sus límites. Cuando una llamada se sale del guion
+              (excepciones de precio, situaciones raras, relaciones importantes),
+              recoge los detalles, marca la llamada y se asegura de que tú o tu encargado
+              tengan la información necesaria para responder personalmente.
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">¿Esto quiere reemplazar a mi gente?</div>
+            <div class="faq-a">
+              No. La meta es aumentar capacidad, no reemplazar personas.
+              Tus colaboradores pueden enfocarse en las llamadas de mayor valor,
+              y el agente se encarga de las repetitivas y las que consumen más tiempo.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-q">¿Funciona con las herramientas que ya usamos?</div>
+            <div class="faq-a">
+              Nos adaptamos a las herramientas que ya usas para agenda y comunicación
+              cuando es posible (calendarios, formularios, CRM). En la primera llamada
+              revisamos tu configuración y hablamos de opciones realistas.
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">¿Cuánto control tenemos?</div>
+            <div class="faq-a">
+              Mucho. Tú apruebas el guion, las reglas de decisión y los límites.
+              Si algo cambia en tu negocio, actualizamos el agente para que se mantenga
+              alineado con la forma en que quieres manejar las llamadas.
+            </div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">¿Cómo se maneja el tema del precio?</div>
+            <div class="faq-a">
+              El precio depende del volumen de llamadas, la complejidad y las integraciones.
+              La primera conversación es solo para ver si encaja: si un Agente Telefónico con IA
+              realmente se va a pagar solo en tu caso. Si no es así, te lo diremos con claridad.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section id="contacto">
+      <div class="band">
+        <div>
+          <strong>¿Listo para dejar de ser la única “recepcionista” de tu negocio?</strong><br />
+          Hagamos una revisión de tu flujo de llamadas, tus clientes y tus metas, y veamos si un
+          Agente Telefónico con IA de Familia tiene sentido para tu negocio en este momento.
+        </div>
+        <div class="band-actions">
+          <a href="mailto:info@example.com?subject=Familia%20Agente%20Telefonico%20IA%20-%20Sesion%20de%20Descubrimiento" class="btn-cta">
+            <span class="icon">✉️</span>
+            <span>Enviar correo para agendar</span>
+          </a>
+          <a href="#" class="btn-secondary">
+            ¿Prefieres WhatsApp? Agrega tu enlace aquí.
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Familia Business Coaching — Agentes Telefónicos con IA para dueños de negocios de servicios.
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
